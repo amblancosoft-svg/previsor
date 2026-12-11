@@ -1,11 +1,11 @@
 // Service worker: precarga todo y responde desde caché (cache-first). Sin red tras la primera visita.
-const CACHE_VERSION = 'previsor-v3';
+const CACHE_VERSION = 'previsor-v4';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './js/config.js', './js/db.js', './js/calc.js', './js/scan.js', './js/map.js', './js/qr.js', './js/sync.js', './js/app.js',
   './vendor/qrcode/qrcode.js',
   './data/checklists.js', './data/guides.js',
-  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-64.png',
 ];
 // Lector de fechas (OCR, ~12 MB). Se precarga aparte: si falla, la app sigue instalándose.
 const OCR_ASSETS = [
