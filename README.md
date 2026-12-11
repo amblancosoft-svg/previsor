@@ -26,3 +26,14 @@ Datos del mapa © colaboradores de OpenStreetMap (ODbL). Productos: Open Food Fa
 
 Los datos solo se pueden leer o escribir conociendo el código familiar (al servidor solo llega su hash).
 Sin conexión todo sigue funcionando y los cambios se envían cuando vuelve la red.
+
+## APK para Android
+Cada push a `main` compila el APK en GitHub Actions (`.github/workflows/android.yml`) y lo publica en
+**Releases** (`Previsor-0.1.N.apk`). Desde el móvil: Releases › último › descargar el `.apk` › instalar.
+
+- Empaquetado con Capacitor (`capacitor.config.json`, carpeta `android/`). La web se copia a `www/` con `npm run build:web`.
+- Permisos: cámara (fotos y QR) y ubicación (mapa). Todo funciona sin red; en el APK no se usa service worker.
+- Firma: `android/app/previsor-debug.keystore` (no secreta) para que cada versión se instale encima de la anterior.
+  Antes de publicar en Google Play hay que pasar a una firma privada guardada como secreto del repositorio.
+
+Compilar en local (con Android SDK y Node 24): `npm ci && npm run android:sync && cd android && ./gradlew assembleDebug`.

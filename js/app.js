@@ -112,7 +112,7 @@ function scanSheet() {
     <p class="muted">Haz una foto donde se vea el <b>código de barras</b> y otra de la <b>fecha de caducidad</b> (puedes elegir las dos a la vez). Todo se procesa en el móvil, sin internet.</p>
     <label class="btn primary block">📷 Hacer o elegir fotos<input type="file" id="ph" accept="image/*" capture="environment" multiple hidden></label>
     <p id="sst" class="muted small" aria-live="polite"></p>
-    ${SCAN.hasBarcode() ? '' : '<p class="small muted">Este navegador no lee códigos de barras; se leerá solo la fecha. En Android con Chrome funciona todo.</p>'}`);
+`);
   $('#ph').onchange = async (e) => {
     const files = [...e.target.files]; if (!files.length) return;
     try {
@@ -286,7 +286,14 @@ async function viewCalc() {
   $('#cf').oninput = render; render();
 }
 
+const NATIVE = !!window.Capacitor?.isNativePlatform?.();
 async function shareOrDownload(obj, filename) {
+  if (NATIVE) { // APK: se guarda en la caché y se abre el menú de compartir de Android
+    const { Filesystem, Share } = window.Capacitor.Plugins;
+    const { uri } = await Filesystem.writeFile({ path: filename, data: JSON.stringify(obj), directory: 'CACHE', encoding: 'utf8' });
+    try { await Share.share({ title: 'Datos de Previsor', files: [uri], dialogTitle: 'Enviar a…' }); } catch (e) { if (!/cancel/i.test(e.message)) toast('No se pudo compartir: ' + e.message); }
+    return;
+  }
   const file = new File([JSON.stringify(obj)], filename, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], title: 'Datos de Previsor' }); return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -332,7 +339,7 @@ async function viewSettings() {
     <p id="st" class="muted"></p>
     <button class="btn danger block" id="wipe">Borrar todos mis datos</button>`;
   $('#st').textContent = (navigator.onLine ? '🟢 Con conexión' : '🔴 Sin conexión') + ' · ' +
-    (navigator.serviceWorker?.controller ? 'Lista para usar offline ✅' : 'Preparando modo offline…');
+    (NATIVE || navigator.serviceWorker?.controller ? 'Lista para usar offline ✅' : 'Preparando modo offline…');
 
   const joinWith = async (data) => {
     if (!data.url || !data.key) throw new Error('Falta la URL o la clave del servidor');
@@ -407,4 +414,5 @@ route();
 // ---------- Offline ----------
 function updateNet() { document.body.classList.toggle('offline', !navigator.onLine); }
 window.addEventListener('online', updateNet); window.addEventListener('offline', updateNet); updateNet();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+// En el APK los ficheros ya van dentro de la app: no hace falta service worker.
+if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()) navigator.serviceWorker.register('sw.js');

@@ -1,9 +1,9 @@
 // Service worker: precarga todo y responde desde caché (cache-first). Sin red tras la primera visita.
-const CACHE_VERSION = 'previsor-v4';
+const CACHE_VERSION = 'previsor-v5';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
-  './js/config.js', './js/db.js', './js/calc.js', './js/scan.js', './js/map.js', './js/qr.js', './js/sync.js', './js/app.js',
-  './vendor/qrcode/qrcode.js',
+  './js/config.js', './js/db.js', './js/calc.js', './js/barcode.js', './js/scan.js', './js/map.js', './js/qr.js', './js/sync.js', './js/app.js',
+  './vendor/qrcode/qrcode.js', './vendor/zxing/zxing.min.js',
   './data/checklists.js', './data/guides.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-64.png',
 ];

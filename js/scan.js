@@ -48,12 +48,7 @@ const SCAN = (() => {
   const thumbnail = (img) => toCanvas(img, 320).toDataURL('image/jpeg', 0.7);
 
   async function readBarcode(img) {
-    if (!('BarcodeDetector' in window)) return null;
-    try {
-      const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
-      const codes = await det.detect(toCanvas(img, 1600));
-      return codes[0]?.rawValue || null;
-    } catch { return null; }
+    try { return (await CODES.read(img, 'barcode'))[0] || null; } catch { return null; }
   }
 
   let workerP;
@@ -129,5 +124,5 @@ const SCAN = (() => {
     return out;
   }
 
-  return { analyze, parseExpiry, remember, lookup, hasBarcode: () => 'BarcodeDetector' in window };
+  return { analyze, parseExpiry, remember, lookup };
 })();

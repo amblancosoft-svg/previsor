@@ -1,0 +1,7 @@
+{
+  "appId": "es.previsor.app",
+  "appName": "Previsor",
+  "webDir": "www",
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false },
+  "server": { "androidScheme": "https" }
+}

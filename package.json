@@ -1,0 +1,20 @@
+{
+  "name": "previsor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Previsor: preparación ante emergencias, 100 % offline",
+  "scripts": {
+    "serve": "http-server . -p 8080 -c-1",
+    "build:web": "node scripts/build-web.mjs",
+    "android:sync": "npm run build:web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
+  }
+}

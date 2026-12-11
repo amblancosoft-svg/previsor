@@ -13,11 +13,10 @@ const QR = (() => {
     openSheet(`<h2>${esc(title)}</h2><div class="qr">${svg(text)}</div><p class="muted small">${esc(help)}</p>`);
   }
   async function readFile(file) {
-    if (!('BarcodeDetector' in window)) throw new Error('Este navegador no lee QR. Usa Chrome en Android.');
     const img = new Image(); img.src = URL.createObjectURL(file); await img.decode();
-    const codes = await new BarcodeDetector({ formats: ['qr_code'] }).detect(img);
+    const codes = await CODES.read(img, 'qr');
     URL.revokeObjectURL(img.src);
-    const raw = codes.map((c) => c.rawValue).find((v) => v.startsWith(PREFIX));
+    const raw = codes.find((v) => v.startsWith(PREFIX));
     if (!raw) throw new Error('No se encontró un QR de Previsor en la foto');
     return JSON.parse(raw.slice(PREFIX.length));
   }
