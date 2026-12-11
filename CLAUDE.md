@@ -8,7 +8,7 @@ Empieza siempre por **coordinador**, que reparte a: `contenidos` (guías, kits, 
 
 ## Arquitectura
 - HTML + CSS + JavaScript sin frameworks ni build. Se sirve como estático (`npx http-server .`).
-- `js/db.js` IndexedDB (stores: pantry, checklist, contacts, plan, settings, poi, map, products). Cambiar esquema = subir `DB_VERSION`.
+- `js/db.js` IndexedDB (stores: pantry, checklist, contacts, plan, settings, poi, map, products, deleted). Cambiar esquema = subir `DB_VERSION`.
 - `js/app.js` router por hash y vistas `view*`. `js/map.js` mapa vectorial en canvas con datos de OpenStreetMap (Overpass) descargados por zona.
 - `js/scan.js` foto → código de barras (BarcodeDetector) + fecha de caducidad (Tesseract, en `vendor/`, offline) + Open Food Facts si hay red.
 - `js/sync.js` sincronización familiar con Supabase (RPC `previsor_push`/`previsor_pull`, ver `supabase/schema.sql`); `js/qr.js` QR sin red.
