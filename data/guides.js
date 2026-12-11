@@ -1,0 +1,120 @@
+// Guías offline. Redactadas para Previsor a partir de recomendaciones oficiales (ver "source").
+window.GUIDES = [
+  {
+    id: 'emergencia', title: 'Primeros 10 minutos', icon: '🚨', cat: 'Básico',
+    steps: [
+      'Mantén la calma y ponte a salvo tú primero.',
+      'Llama al 112 si hay heridos o peligro. Di qué pasa, dónde y cuántas personas.',
+      'Escucha la radio o los avisos oficiales (ES-Alert en el móvil).',
+      'Reúne a tu familia o avisa con un SMS corto (gasta menos red que una llamada).',
+      'Decide: ¿quedarse en casa o salir? Sigue siempre la orden de las autoridades.',
+      'Si sales, coge la mochila de emergencia y cierra gas, agua y luz.',
+    ],
+    source: 'Protección Civil (DGPCE), 112',
+  },
+  {
+    id: 'agua', title: 'Potabilizar agua', icon: '💧', cat: 'Agua',
+    steps: [
+      'Si el agua está turbia, déjala reposar y fíltrala con un paño limpio.',
+      'Hervir es lo más seguro: hervor fuerte durante 1 minuto (3 minutos por encima de 2.000 m).',
+      'Sin fuego: 2 gotas de lejía apta para agua de bebida (sin perfume ni detergente) por litro.',
+      'Si el agua sigue turbia tras filtrar, usa 4 gotas por litro.',
+      'Remueve y espera 30 minutos antes de beber. Debe oler ligeramente a cloro.',
+      'Guarda el agua tratada en recipientes limpios y cerrados.',
+    ],
+    source: 'CDC, OMS, Ministerio de Sanidad',
+  },
+  {
+    id: 'apagon', title: 'Apagón prolongado', icon: '🔦', cat: 'Hogar',
+    steps: [
+      'Usa linternas, no velas, para evitar incendios.',
+      'Desenchufa aparatos sensibles para evitar daños cuando vuelva la luz.',
+      'No abras la nevera: aguanta unas 4 horas; el congelador lleno, unas 48.',
+      'Ahorra batería del móvil: modo avión o ahorro, brillo bajo.',
+      'Nunca uses generadores, barbacoas ni hornillos dentro de casa (monóxido de carbono).',
+      'Ten la radio de pilas encendida a ratos para escuchar avisos.',
+    ],
+    source: 'Protección Civil, Ready.gov',
+  },
+  {
+    id: 'inundacion', title: 'Inundación (DANA)', icon: '🌊', cat: 'Clima',
+    steps: [
+      'Sube a pisos altos. Nunca bajes a garajes ni sótanos.',
+      'No cruces calles, puentes o vados inundados, ni a pie ni en coche: 30 cm de agua arrastran un coche.',
+      'Si el coche se inunda, sal enseguida y busca un punto alto.',
+      'Corta la luz y el gas si el agua entra en casa.',
+      'No bebas agua del grifo hasta que lo confirmen las autoridades.',
+      'Aléjate de ramblas, cauces y barrancos.',
+    ],
+    source: 'Protección Civil, AEMET',
+  },
+  {
+    id: 'incendio', title: 'Incendio en casa', icon: '🔥', cat: 'Hogar',
+    steps: [
+      'Sal cuanto antes y llama al 112 desde fuera.',
+      'Si hay humo, avanza agachado: el aire limpio está abajo.',
+      'Toca las puertas antes de abrir: si están calientes, no abras.',
+      'Cierra puertas al salir para frenar el fuego. No uses el ascensor.',
+      'Si no puedes salir, tapa las rendijas con toallas mojadas y hazte ver por la ventana.',
+      'Si tu ropa arde: detente, tírate al suelo y rueda.',
+    ],
+    source: 'Bomberos, Protección Civil',
+  },
+  {
+    id: 'terremoto', title: 'Terremoto', icon: '🌍', cat: 'Clima',
+    steps: [
+      'Agáchate, cúbrete bajo una mesa resistente y agárrate.',
+      'Aléjate de ventanas, espejos y muebles que puedan caer.',
+      'Si estás en la calle, ve a un espacio abierto lejos de edificios y cables.',
+      'Cuando pare, sal con cuidado por las escaleras. Espera réplicas.',
+      'Revisa fugas de gas: si huele, no enciendas nada y abre ventanas.',
+    ],
+    source: 'Instituto Geográfico Nacional, Protección Civil',
+  },
+  {
+    id: 'calor', title: 'Ola de calor', icon: '🌡️', cat: 'Clima',
+    steps: [
+      'Bebe agua a menudo aunque no tengas sed.',
+      'Evita salir entre las 12 y las 17 h.',
+      'Mantén la casa fresca: persianas bajadas de día, ventilar de noche.',
+      'Vigila a mayores, bebés y enfermos crónicos.',
+      'Signos de golpe de calor: piel caliente y seca, confusión, desmayo. Llama al 112 y enfría a la persona.',
+    ],
+    source: 'Ministerio de Sanidad',
+  },
+  {
+    id: 'auxilios', title: 'Primeros auxilios básicos', icon: '❤️', cat: 'Salud',
+    steps: [
+      'PAS: Proteger la zona, Avisar al 112, Socorrer.',
+      'Si no responde y no respira con normalidad: llama al 112 y empieza compresiones en el centro del pecho, 100–120 por minuto.',
+      'Hemorragia: presiona fuerte y sin parar con una gasa o tela limpia.',
+      'Quemaduras: agua a temperatura ambiente 10–20 minutos. No pongas pomadas ni hielo.',
+      'Si respira pero está inconsciente: posición lateral de seguridad.',
+      'Esta guía no sustituye a un curso: hazlo con Cruz Roja o tu ayuntamiento.',
+    ],
+    source: 'Cruz Roja Española, ERC 2021',
+  },
+  {
+    id: 'comunicacion', title: 'Comunicarse sin red', icon: '📻', cat: 'Básico',
+    steps: [
+      'Si la red está saturada, usa SMS: llegan cuando hay un hueco.',
+      'Acordad un contacto fuera de la zona al que todos avisan.',
+      'Radio FM/AM de pilas: escucha las emisoras públicas para avisos.',
+      'Walkie-talkies PMR446: sin licencia, alcance corto. Acordad un canal familiar.',
+      'Deja una nota visible en casa indicando a dónde vas y la hora.',
+    ],
+    source: 'Protección Civil, CNMC',
+  },
+  {
+    id: 'evacuacion', title: 'Evacuar la casa', icon: '🚪', cat: 'Básico',
+    steps: [
+      'Coge la mochila de emergencia y la medicación.',
+      'Cierra gas, agua y luz si te da tiempo.',
+      'Ponte ropa y calzado resistentes.',
+      'Sigue las rutas que indiquen las autoridades, no atajos.',
+      'Ve al punto de encuentro acordado en tu plan familiar.',
+      'Avisa a tu contacto fuera de la zona cuando estés a salvo.',
+    ],
+    source: 'Protección Civil',
+  },
+];
