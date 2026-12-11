@@ -51,7 +51,7 @@ async function viewHome() {
     <h3>Herramientas</h3>
     <div class="grid2">
       <a class="tile" href="#/calculadora"><b>🧮</b><span>Calculadora de reservas</span></a>
-      <a class="tile" href="#/ajustes"><b>👨‍👩‍👧</b><span>Compartir con la familia y copias</span></a>
+      <a class="tile" href="#/ajustes"><b>👨‍👩‍👧</b><span>Familia, compartir y copias</span></a>
     </div>`;
 }
 
@@ -297,13 +297,35 @@ async function shareOrDownload(obj, filename) {
 
 async function viewSettings() {
   const day = new Date().toISOString().slice(0, 10);
+  const cfg = await SYNC.getCfg();
+  const C = window.PREVISOR_CONFIG || {};
+  const famHtml = cfg?.code ? `
+    <div class="results"><div><b>${esc(cfg.code)}</b><span>tu código familiar</span></div></div>
+    <p class="muted small">${cfg.lastSync ? 'Última sincronización: ' + new Date(cfg.lastSync).toLocaleString('es-ES') : 'Aún no se ha sincronizado'}${cfg.error ? ' · ⚠️ ' + esc(cfg.error) : ''}</p>
+    <button class="btn primary block" id="snow">🔄 Sincronizar ahora</button>
+    <button class="btn block" id="sqr">🔳 Mostrar QR para unir a un familiar</button>
+    <button class="btn danger block" id="sleave">Salir de la familia</button>` : `
+    <p>Con un código, todos los móviles de la familia comparten despensa, kits, contactos, plan y puntos del mapa. Sin red sigue funcionando y se pone al día al volver la conexión.</p>
+    <form id="fam">
+      <label>Código familiar<input name="code" placeholder="Ej. ABCD-EFGH-JKLM" autocomplete="off"></label>
+      <details ${C.supabaseUrl ? '' : 'open'}><summary class="muted small">Servidor</summary>
+        <label>URL del servidor<input name="url" value="${esc(cfg?.url || C.supabaseUrl || '')}" placeholder="https://xxxx.supabase.co"></label>
+        <label>Clave pública<input name="key" value="${esc(cfg?.key || C.supabaseKey || '')}"></label>
+      </details>
+      <p id="fst" class="muted small" aria-live="polite"></p>
+      <div class="grid2"><button type="button" class="btn" id="fnew">✨ Crear familia</button><button class="btn primary">Unirme</button></div>
+      <label class="btn block">📷 Unirme escaneando un QR<input type="file" id="fscan" accept="image/*" capture="environment" hidden></label>
+    </form>`;
   main.innerHTML = `<a href="#/" class="back">‹ Inicio</a>
-    <h2>Compartir con la familia</h2>
-    <p>Envía tu despensa, kits, contactos, plan y puntos del mapa a otro móvil por WhatsApp, Bluetooth, Nearby Share o USB. Funciona sin internet. Al recibirlo se <b>fusiona</b>: no se borra nada y gana el cambio más reciente.</p>
-    <button class="btn primary block" id="share">📤 Compartir mis datos</button>
-    <label class="btn block">📥 Recibir datos de la familia<input type="file" id="merge" accept="application/json,.json" hidden></label>
+    <h2>Familia</h2>${famHtml}
+    <h2>Compartir sin internet</h2>
+    <p class="muted">Envía tus datos por WhatsApp, Bluetooth o USB, o enseña un QR. Al recibir se <b>fusiona</b>: no se borra nada y gana el cambio más reciente.</p>
+    <button class="btn block" id="share">📤 Compartir mis datos (archivo)</button>
+    <label class="btn block">📥 Recibir datos (archivo)<input type="file" id="merge" accept="application/json,.json" hidden></label>
+    <div class="grid2"><button class="btn" id="qrplan">🔳 QR de plan y contactos</button>
+      <label class="btn">📷 Leer QR<input type="file" id="qrread" accept="image/*" capture="environment" hidden></label></div>
     <h2>Copia de seguridad</h2>
-    <p class="muted">Tus datos solo están en este dispositivo. Guarda una copia completa de vez en cuando.</p>
+    <p class="muted">Tus datos están en este dispositivo. Guarda una copia completa de vez en cuando.</p>
     <button class="btn block" id="exp">⬇️ Guardar copia completa</button>
     <label class="btn block">♻️ Restaurar copia (reemplaza todo)<input type="file" id="imp" accept="application/json,.json" hidden></label>
     <h3>Estado</h3>
@@ -311,6 +333,41 @@ async function viewSettings() {
     <button class="btn danger block" id="wipe">Borrar todos mis datos</button>`;
   $('#st').textContent = (navigator.onLine ? '🟢 Con conexión' : '🔴 Sin conexión') + ' · ' +
     (navigator.serviceWorker?.controller ? 'Lista para usar offline ✅' : 'Preparando modo offline…');
+
+  const joinWith = async (data) => {
+    if (!data.url || !data.key) throw new Error('Falta la URL o la clave del servidor');
+    if (!/^[A-Z0-9]{4}-?[A-Z0-9]{4}-?[A-Z0-9]{4}$/i.test(data.code.trim())) throw new Error('El código tiene que ser como ABCD-EFGH-JKLM');
+    if (!navigator.onLine) throw new Error('Para unirte hace falta conexión la primera vez');
+    const r = await SYNC.join(data);
+    toast(`Unido a la familia · ${r ? r.got : 0} elementos recibidos`); viewSettings();
+  };
+  if (cfg?.code) {
+    $('#snow').onclick = async () => { try { const r = await SYNC.syncNow(); toast(r ? `Enviados ${r.sent} · recibidos ${r.got}` : 'Sin conexión: se sincronizará luego'); } catch (e) { toast('Error: ' + e.message); } viewSettings(); };
+    $('#sqr').onclick = () => QR.show({ t: 'join', url: cfg.url, key: cfg.key, code: cfg.code }, 'Unirse a mi familia', 'Tu familiar abre Previsor › Familia › «Unirme escaneando un QR» y hace una foto a este código. Contiene el código familiar: enséñalo solo a tu familia.');
+    $('#sleave').onclick = async () => { if (confirm('Dejarás de sincronizar. Tus datos se quedan en este móvil. ¿Seguir?')) { await SYNC.leave(); viewSettings(); } };
+  } else {
+    const form = $('#fam');
+    $('#fnew').onclick = () => { form.code.value = SYNC.newCode(); $('#fst').textContent = 'Código creado. Pulsa «Unirme» para empezar y luego compártelo con tu familia.'; };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      try { await joinWith(Object.fromEntries(new FormData(form))); } catch (err) { $('#fst').textContent = '⚠️ ' + err.message; }
+    };
+    $('#fscan').onchange = async (e) => {
+      try { const d = await QR.readFile(e.target.files[0]); if (d.t !== 'join') throw new Error('Ese QR no es de unirse a una familia'); await joinWith(d); }
+      catch (err) { $('#fst').textContent = '⚠️ ' + err.message; }
+    };
+  }
+  $('#qrplan').onclick = async () => {
+    const plan = await DB.get('plan', 'main'); const contacts = (await DB.all('contacts')).map(({ id, name, phone, rel, updated }) => ({ id, name, phone, rel, updated }));
+    QR.show({ t: 'data', data: { plan: plan ? [plan] : [], contacts } }, 'Plan y contactos', 'Tu familiar abre Previsor › Familia › «Leer QR» y hace una foto. Funciona sin internet.');
+  };
+  $('#qrread').onchange = async (e) => {
+    try {
+      const d = await QR.readFile(e.target.files[0]);
+      if (d.t === 'join') return joinWith(d);
+      const n = await DB.importAll({ app: 'previsor', data: d.data }, 'merge'); toast(`Recibido: ${n} elementos`);
+    } catch (err) { toast('⚠️ ' + err.message); }
+  };
   $('#share').onclick = async () => shareOrDownload(await DB.exportAll(SHARED_STORES, { kind: 'familia' }), `previsor-familia-${day}.json`);
   $('#exp').onclick = async () => shareOrDownload(await DB.exportAll(), `previsor-copia-${day}.json`);
   $('#merge').onchange = async (e) => {
@@ -323,9 +380,9 @@ async function viewSettings() {
     catch (err) { alert('No se pudo restaurar: ' + err.message); }
   };
   $('#wipe').onclick = async () => {
-    if (!confirm('Se borrará la despensa, los kits, los contactos, el plan y el mapa. ¿Seguro?')) return;
+    if (!confirm('Se borrará la despensa, los kits, los contactos, el plan y el mapa de este móvil. ¿Seguro?')) return;
     for (const s of STORES) await DB.clear(s);
-    toast('Datos borrados');
+    toast('Datos borrados'); viewSettings();
   };
 }
 
@@ -343,6 +400,8 @@ async function route() {
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
+// Si llegan cambios de la familia, refrescamos la pantalla (salvo con un formulario abierto)
+window.addEventListener('previsor:synced', (e) => { toast(`Familia: ${e.detail.got} cambios recibidos`); if (!$('#sheet').open) route(); });
 route();
 
 // ---------- Offline ----------

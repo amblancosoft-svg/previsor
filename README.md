@@ -17,3 +17,12 @@ npx http-server . -p 8080
 Para instalarla en el móvil hace falta servirla por HTTPS (p. ej. GitHub Pages) y pulsar «Añadir a pantalla de inicio».
 
 Datos del mapa © colaboradores de OpenStreetMap (ODbL). Productos: Open Food Facts (ODbL). OCR: Tesseract.js (Apache 2.0).
+
+## Sincronización familiar (opcional)
+1. Crea un proyecto gratuito en Supabase.
+2. En *SQL Editor*, pega y ejecuta `supabase/schema.sql`.
+3. En *Settings › API* copia la *Project URL* y la clave *anon public* y ponlas en `js/config.js` (o escríbelas en la app, en Familia).
+4. En la app: Familia › «Crear familia» › «Unirme». Los demás se unen con el código o escaneando el QR.
+
+Los datos solo se pueden leer o escribir conociendo el código familiar (al servidor solo llega su hash).
+Sin conexión todo sigue funcionando y los cambios se envían cuando vuelve la red.

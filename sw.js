@@ -1,8 +1,9 @@
 // Service worker: precarga todo y responde desde caché (cache-first). Sin red tras la primera visita.
-const CACHE_VERSION = 'previsor-v2';
+const CACHE_VERSION = 'previsor-v3';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
-  './js/db.js', './js/calc.js', './js/scan.js', './js/map.js', './js/app.js',
+  './js/config.js', './js/db.js', './js/calc.js', './js/scan.js', './js/map.js', './js/qr.js', './js/sync.js', './js/app.js',
+  './vendor/qrcode/qrcode.js',
   './data/checklists.js', './data/guides.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
 ];

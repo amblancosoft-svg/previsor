@@ -76,3 +76,6 @@ nav a { font-size: .68rem; }
 .chips { display: flex; gap: .4rem; overflow-x: auto; padding: .2rem 0 .8rem; }
 .chip { flex: none; min-height: 40px; padding: 0 .8rem; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; }
 .chip.on { background: var(--card); color: var(--text); border-color: var(--olive); }
+.qr { background: #fff; border-radius: 12px; padding: 8px; max-width: 340px; margin: .5rem auto; }
+.qr svg { display: block; width: 100%; height: auto; }
+details summary { cursor: pointer; margin-bottom: .6rem; min-height: 32px; }

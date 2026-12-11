@@ -1,8 +1,9 @@
 // Almacenamiento local con IndexedDB. Todo queda en el dispositivo.
 const DB_NAME = 'previsor';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 // v2: poi (puntos del mapa), map (zona descargada), products (códigos de barras conocidos)
-const STORES = ['pantry', 'checklist', 'contacts', 'plan', 'settings', 'poi', 'map', 'products'];
+// v3: deleted (marcas de borrado para sincronizar con la familia)
+const STORES = ['pantry', 'checklist', 'contacts', 'plan', 'settings', 'poi', 'map', 'products', 'deleted'];
 // Lo que se comparte con la familia (sin ajustes personales ni la zona del mapa, que pesa mucho)
 const SHARED_STORES = ['pantry', 'checklist', 'contacts', 'plan', 'poi'];
 
@@ -36,9 +37,18 @@ const DB = (() => {
     uid,
     all: (store) => tx(store, 'readonly', (s) => s.getAll()),
     get: (store, id) => tx(store, 'readonly', (s) => s.get(id)),
-    put: (store, obj) => tx(store, 'readwrite', (s) => s.put({ ...obj, id: obj.id || uid(), updated: Date.now() })),
+    onChange: null, // lo usa la sincronización
+    async put(store, obj) {
+      const r = await tx(store, 'readwrite', (s) => s.put({ ...obj, id: obj.id || uid(), updated: Date.now() }));
+      this.onChange?.(store); return r;
+    },
     raw: (store, obj) => tx(store, 'readwrite', (s) => s.put(obj)),
-    del: (store, id) => tx(store, 'readwrite', (s) => s.delete(id)),
+    rawDel: (store, id) => tx(store, 'readwrite', (s) => s.delete(id)),
+    async del(store, id) {
+      await tx(store, 'readwrite', (s) => s.delete(id));
+      if (SHARED_STORES.includes(store)) await tx('deleted', 'readwrite', (s) => s.put({ id: store + '|' + id, store, itemId: id, updated: Date.now() }));
+      this.onChange?.(store);
+    },
     clear: (store) => tx(store, 'readwrite', (s) => s.clear()),
     async exportAll(stores = STORES, extra = {}) {
       const out = { app: 'previsor', version: DB_VERSION, date: new Date().toISOString(), ...extra, data: {} };

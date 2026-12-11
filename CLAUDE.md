@@ -11,6 +11,7 @@ Empieza siempre por **coordinador**, que reparte a: `contenidos` (guías, kits, 
 - `js/db.js` IndexedDB (stores: pantry, checklist, contacts, plan, settings, poi, map, products). Cambiar esquema = subir `DB_VERSION`.
 - `js/app.js` router por hash y vistas `view*`. `js/map.js` mapa vectorial en canvas con datos de OpenStreetMap (Overpass) descargados por zona.
 - `js/scan.js` foto → código de barras (BarcodeDetector) + fecha de caducidad (Tesseract, en `vendor/`, offline) + Open Food Facts si hay red.
+- `js/sync.js` sincronización familiar con Supabase (RPC `previsor_push`/`previsor_pull`, ver `supabase/schema.sql`); `js/qr.js` QR sin red.
 - `sw.js` cache-first. Todo fichero nuevo va en `ASSETS` (o `OCR_ASSETS`) y se sube `CACHE_VERSION`.
 
 ## Reglas
